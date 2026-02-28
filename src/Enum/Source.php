@@ -14,9 +14,4 @@ enum Source: string implements SourceInterface
     case CLI = 'cli';
     case CRON = 'cron';
     case TEST = 'test';
-
-    public function is(self|string|SourceInterface $other): bool
-    {
-        return $this->value === (string)$other;
-    }
 }

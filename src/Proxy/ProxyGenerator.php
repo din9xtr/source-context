@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Din9xtr\SourceContext\Proxy;
 
 use ReflectionClass;
+use ReflectionIntersectionType;
 use ReflectionMethod;
 use Din9xtr\SourceContext\Contract\SourceContextInterface;
 use ReflectionNamedType;
@@ -106,17 +107,33 @@ final class ProxyGenerator
 
     private static function typeToString(ReflectionType $type): string
     {
-        $str = '';
-        if ($type->allowsNull() && !$type instanceof ReflectionUnionType) {
-            $str .= '?';
-        }
-
         if ($type instanceof ReflectionNamedType) {
-            $str .= $type->getName();
-        } elseif ($type instanceof ReflectionUnionType) {
-            $str .= implode('|', array_map(static fn($t) => $t->getName(), $type->getTypes()));
+            $name = $type->getName();
+            return $type->allowsNull() && $name !== 'mixed'
+                ? '?' . $name
+                : $name;
         }
 
-        return $str;
+        if ($type instanceof ReflectionUnionType) {
+            return implode(
+                '|',
+                array_map(
+                    static fn(ReflectionType $t) => self::typeToString($t),
+                    $type->getTypes()
+                )
+            );
+        }
+
+        if ($type instanceof ReflectionIntersectionType) {
+            return implode(
+                '&',
+                array_map(
+                    static fn(ReflectionType $t) => self::typeToString($t),
+                    $type->getTypes()
+                )
+            );
+        }
+
+        return '';
     }
 }

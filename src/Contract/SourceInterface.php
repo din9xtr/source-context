@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Din9xtr\SourceContext\Contract;
 
-interface SourceInterface
+use BackedEnum;
+
+interface SourceInterface extends BackedEnum
 {
-    public function is(self|string $other): bool;
-    
 }

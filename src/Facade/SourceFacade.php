@@ -56,7 +56,7 @@ final class SourceFacade
     }
 
 
-    public static function get(): SourceInterface
+    public static function get(): ?SourceInterface
     {
         return self::resolve()->get();
     }
