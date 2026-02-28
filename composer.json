@@ -1,0 +1,59 @@
+{
+  "name": "din9xtr/source-context",
+  "description": "Package for managing source context and proxy pattern implementation for PHP classes with enum support",
+  "type": "library",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Din9xtr",
+      "homepage": "https://github.com/din9xtr"
+    }
+  ],
+  "version": "1.0.0",
+  "keywords": [
+    "source-context",
+    "laravel context",
+    "laravel source",
+    "laravel",
+    "enum",
+    "source",
+    "context"
+  ],
+  "homepage": "https://github.com/din9xtr/source-context",
+  "readme": "README.md",
+  "autoload": {
+    "psr-4": {
+      "Din9xtr\\SourceContext\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Din9xtr\\SourceContext\\Tests\\": "tests/",
+      "Din9xtr\\SourceContext\\Tests\\TestApp\\App\\": "tests/TestApp/app/"
+    }
+  },
+  "minimum-stability": "stable",
+  "require": {
+    "php": "^8.3",
+    "psr/container": "^2.0"
+  },
+  "require-dev": {
+    "phpstan/phpstan": "^2.1",
+    "laravel/framework": "^11",
+    "phpunit/phpunit": "^13.0"
+  },
+  "suggest": {
+    "laravel/framework": "Required for Laravel integration"
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "Din9xtr\\SourceContext\\Integration\\LaravelServiceProvider"
+      ]
+    }
+  },
+  "scripts": {
+    "analyse": "vendor/bin/phpstan analyse",
+    "test": "vendor/bin/phpunit"
+  }
+}

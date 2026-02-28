@@ -1,0 +1,9 @@
+/vendor/
+composer.lock
+.idea
+.php-cs-fixer.cache
+.phpunit.result.cache
+.phpunit.cache
+clover.xml
+coverage
+vendor
