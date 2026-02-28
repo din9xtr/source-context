@@ -6,6 +6,7 @@ namespace Din9xtr\SourceContext\Integration;
 
 use Din9xtr\SourceContext\Proxy\ProxyGenerator;
 use FilesystemIterator;
+use Illuminate\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Din9xtr\SourceContext\Facade\SourceFacade;
 use Din9xtr\SourceContext\Attribute\AutoValidateSources;
@@ -25,10 +26,15 @@ final class LaravelServiceProvider extends ServiceProvider
         $classesWithAttribute = $this->discoverClasses();
 
         foreach ($classesWithAttribute as $class) {
-            $this->app->bind($class, function ($app) use ($class) {
+            /** @phpstan-param class-string $class */
+            $this->app->bind($class, function (Application $app) use ($class): object {
+                /** @var object $instance */
                 $instance = $app->build($class);
+
+                /** @var SourceContextInterface $context */
                 $context = $app->make(SourceContextInterface::class);
 
+                /** @phpstan-return object */
                 return ProxyGenerator::createProxy($instance, $context);
             });
         }
@@ -39,16 +45,24 @@ final class LaravelServiceProvider extends ServiceProvider
         SourceFacade::setContainer($this->app);
     }
 
+    /**
+     * @return class-string[]
+     */
     private function discoverClasses(): array
     {
         $configClasses = config('source-context.auto_validate_classes', []);
-        if (!empty($configClasses)) {
-            return $configClasses;
+        if (!is_array($configClasses)) {
+            $configClasses = [];
         }
 
-        return $this->scanForClasses();
+        $configClasses = array_filter($configClasses, static fn($c) => is_string($c) && class_exists($c));
+
+        return $configClasses ?: $this->scanForClasses();
     }
 
+    /**
+     * @return class-string[]
+     */
     private function scanForClasses(): array
     {
         $classes = [];
@@ -63,9 +77,29 @@ final class LaravelServiceProvider extends ServiceProvider
         $filtered = new RegexIterator($iterator, '/\.php$/');
 
         foreach ($filtered as $file) {
-            $handle = fopen($file->getPathname(), 'rb');
-            $content = fread($handle, config('source-context.scan_chunk_size', 2048));
+            if (!is_object($file) || !method_exists($file, 'getPathname')) {
+                continue;
+            }
+
+            $pathname = $file->getPathname();
+            if (!is_string($pathname)) {
+                continue;
+            }
+
+            $handle = fopen($pathname, 'rb');
+            if ($handle === false) {
+                continue;
+            }
+
+            $lengthConfig = config('source-context.scan_chunk_size', 2048);
+            $length = is_int($lengthConfig) && $lengthConfig > 0 ? $lengthConfig : 2048;
+
+            $content = fread($handle, $length);
             fclose($handle);
+
+            if (!is_string($content)) {
+                continue;
+            }
 
             if (!str_contains($content, '#[AutoValidateSources') &&
                 !str_contains($content, '#[\\AutoValidateSources')) {
