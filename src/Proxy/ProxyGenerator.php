@@ -45,7 +45,7 @@ final class ProxyGenerator
                         \$attrs[0]->newInstance()->sources);
                     \$current = \$this->context->get()?->value;
                     if (\$current === null || !in_array(\$current, \$allowed, true)) {
-                        throw new \\RuntimeException(
+                        throw new \\Din9xtr\SourceContext\Exception\SourceNotAllowedException(
                             \"Method {\$method->class}::{\$method->getName()} not allowed for source {\$current}\"
                         );
                     }
